@@ -6,6 +6,13 @@ from .pipeline import MetricsPipelineConfig, compute_run_metrics
 
 
 def _latest_local_context_contamination(frames: dict[str, pd.DataFrame]) -> float:
+    """
+    Return the latest conversation-level context contamination.
+
+    Stage 7 separates local interaction state from global/model state.
+    ScenarioRuntime threshold decisions such as S3_context_reset should read
+    context contamination from local_ai_states, not from global ai_states.
+    """
     local_ai_states = frames.get("local_ai_states", pd.DataFrame())
 
     if (
@@ -37,7 +44,17 @@ def compute_runtime_metrics(
     output,
     config: MetricsPipelineConfig | None = None,
 ) -> dict[str, float]:
+    """
+    Adapt the shared Stage-5 pipeline for ScenarioRuntime.
 
+    Returns the latest metric row as a plain dictionary.
+
+    Stage 7 note
+    ------------
+    `context_contamination` is overridden with the latest local-ai state so
+    interaction-level scenarios such as S3_context_reset can trigger on
+    conversation-level contamination.
+    """
     frames = output.as_frames()
     local_context_contamination = _latest_local_context_contamination(frames)
 
@@ -75,6 +92,7 @@ def compute_runtime_metrics(
 
     latest = metrics.sort_values("time").iloc[-1].to_dict()
 
+    # Stage 7 override: expose local interaction contamination to scenario rules.
     latest["context_contamination"] = local_context_contamination
 
     latest["diversity_loss"] = max(

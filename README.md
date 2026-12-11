@@ -1,36 +1,28 @@
 # Human-AI Codevelopment Simulation
 
-Version: v0.1 research package
+Version: **v0.4.0 research package**. Baseline numerical engine: **v0.2.0**.
 
-This repository contains a simulation package for studying recursive human-AI feedback loops. The model represents a human agent, an AI agent, local interaction memory, platform-level state, idea genealogy, and intervention policies. It is designed to examine when repeated interaction supports productive co-development and when the same recursive structure amplifies error, dependence, context contamination, or epistemic degradation.
+This package studies repeated collaboration between a simulated human and a parameterized AI response generator. It follows revised ideas, human learning and independent performance, reliance, local context, and intervention policies. The associated study is:
 
-The current v0.1 release supports a 100-run matched Monte Carlo simulation analysis by default. It was developed alongside the study:
+> From Co-Development to Recursive Degradation: A Lineage-Aware Simulation of Error Trajectories in Human-AI Feedback Loops
 
-> From Co-Development to Recursive Degradation: A Lineage-Aware Simulation of Error Propagation in Human-AI Feedback Loops
+Project repository: [Altaire-coder/humanaicodevelopment](https://github.com/Altaire-coder/humanaicodevelopment).
 
-## What This Package Does
-
-- Simulates recursive human-AI interaction over repeated time steps.
-- Tracks idea validity, novelty, alignment, error severity, AI-origin reuse, and lineage relationships.
-- Compares no-treatment, human-data injection, critic feedback, and context reset scenarios.
-- Computes co-development, recursive degradation risk, lineage reproduction rates, epistemic transitions, and net epistemic reproduction.
-- Generates reusable simulation tables, analysis tables, validation summaries, and figures.
-
-## Repository Layout
+## Repository layout
 
 ```text
-config/                 Experiment and scenario configuration files
-examples/               Small runnable demonstrations
-scripts/                Reproduction entry points
-src/                    Simulation, analysis, metrics, validation, and visualization code
-tests/                  Unit and smoke tests
+config/                 Editable scenario and experiment YAML files
+examples/               Small demonstrations and numerical reference cases
+scripts/                Run, analyze, plot, and verify commands
+src/                    Numerical engine, experiments, metrics, and analysis
+tests/                  Engine, intervention, and numerical regression checks
 ```
 
-The public research package intentionally excludes manuscript drafts, document notes, local notebooks, generated outputs, virtual environments, caches, and machine-specific temporary files.
+Manuscripts, internal notes, generated outputs, environments, and caches are excluded. Each run creates its own `outputs/<study>/` directory.
 
 ## Installation
 
-Use Python 3.10 or later. A virtual environment is recommended.
+Python 3.12 is recommended and used for numerical checks. The source requires Python 3.10 or later; cross-version numerical identity has not been established.
 
 ```bash
 python -m venv .venv
@@ -39,78 +31,111 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-On macOS or Linux, activate the environment with:
+On macOS/Linux activate with `source .venv/bin/activate`. For the recorded numerical dependency versions, install `requirements-analysis.txt` before `pip install -e .`.
 
-```bash
-source .venv/bin/activate
-```
+## Default analysis
 
-## Default Simulation Analysis
-
-Run the full 100-run matched Monte Carlo workflow:
+Run commands from the repository root:
 
 ```bash
 python scripts/default_simulation.py
 ```
 
-By default this command:
+The default compares S0-S3 at 100 matched seeds and 100 steps in the stable reference condition (400 simulated runs). It writes simulation tables, matched analysis tables, figures, and verification results to `outputs/default/`.
 
-1. runs default scenarios S0-S3 for 100 matched seeds,
-2. writes simulation tables to `outputs/results/simulation`,
-3. computes analysis tables in `outputs/results/analysis`,
-4. builds figures in `outputs/results/figures`,
-5. builds reusable CSV/LaTeX tables in `outputs/results/tables`.
-
-The same workflow can be run stepwise:
+A small check uses two matched seeds:
 
 ```bash
-python -m src.simulation.run_scenarios_batch --config config/scenario_experiment.yaml --run-start 1 --run-count 100 --output-dir outputs/results/simulation
-python -m src.analysis.run_analysis --input-dir outputs/results/simulation --output-dir outputs/results/analysis
-python -m src.analysis.transition_matrix --events outputs/results/simulation/events.parquet --output-dir outputs/results/analysis
-python -m src.visualization.simulation_figures --input-dir outputs/results/simulation --analysis-dir outputs/results/analysis --output-dir outputs/results
+python -m scripts.run_experiment --config config/experiments/default.yaml --run-count 2 --workers 2 --output-dir outputs/quick_check
 ```
 
-## Key Outputs
+## Additional experiments
 
-- `outputs/results/simulation/outcome_metrics.parquet`: time-step metrics for each scenario and matched run.
-- `outputs/results/analysis/final_state_summary.csv`: final-state scenario summaries.
-- `outputs/results/analysis/scenario_contrasts.csv`: matched contrasts relative to S0.
-- `outputs/results/analysis/trajectory_summary.csv`: time-resolved scenario trajectories.
-- `outputs/results/analysis/transition_matrix_summary.csv`: parent-child epistemic transition estimates.
-- `outputs/results/figures/`: figures in PNG and PDF or SVG formats.
-- `outputs/results/tables/`: reusable CSV and LaTeX summary tables.
+```bash
+python -m scripts.run_experiment --config config/experiments/confirmation.yaml
+python -m scripts.run_experiment --config config/experiments/factorial.yaml
+python -m scripts.run_experiment --config config/experiments/novelty.yaml
+python -m scripts.run_experiment --config config/experiments/validity.yaml
+python -m scripts.run_experiment --config config/experiments/structural.yaml
+python -m scripts.run_experiment --config config/experiments/morris.yaml
+python -m scripts.run_experiment --config config/experiments/stress.yaml
+```
 
-## Scenarios Included in v0.1
+| Configuration | Design | Reference seeds | Runs |
+| --- | --- | --- | ---: |
+| confirmation | Three regimes; original four policies plus six scheduled arms | 30000-30099 | 3000 |
+| factorial | Neither, critic, verification, both | 30000-30099 | 1200 |
+| novelty | Factorial plus removal of direct novelty increments | 30000-30099 | 1800 |
+| validity | No critic, full critic, no direct validity increment, validity increment only | 30000-30099 | 1200 |
+| structural | Eight learning/headroom/use-cost rules, four scheduled arms, three regimes | 60000-60099 | 9600 |
+| morris | 224 design settings; six scheduled arms and original S0/S2 policies | 40000-40007 | 14336 |
 
-- `S0_no_treatment`: baseline recursive interaction.
-- `S1_human_data_injection`: one-shot independent human-origin information injection.
-- `S2_critic_feedback`: recurring critical feedback and verification pressure.
-- `S3_context_reset`: threshold-triggered local context reset.
+Use `--workers 4` to select process workers. `--run-count` and `--settings-limit` create explicitly labeled smoke/exploratory runs. Use a separate output directory for changed configurations. `--resume` checks that the recorded configuration, source hashes, and scenario hashes still match. `--save-raw` additionally retains all numerical-engine frame tables.
 
-Additional experimental scenario files are included for extension studies. They do not change the default v0.1 S0-S3 workflow.
+For a small Morris check:
 
-## Tests
+```bash
+python -m scripts.run_experiment --config config/experiments/morris.yaml --settings-limit 2 --run-count 2 --output-dir outputs/morris_check
+```
 
-Run the test suite with:
+The full confirmation configuration retains the original six primary tests and a separate 42-test secondary family, with Holm-adjusted p values and Bonferroni simultaneous intervals. Other intervals are descriptive whole matched-seed bootstrap intervals. Replaying a supplied configuration does not create a new preregistration. Numerical reference fixtures identify selected previously generated outcomes; they do not establish empirical model validity.
+
+## Policies and structural choices
+
+- S0: no treatment.
+- S1: one-shot independent human-origin information injection.
+- S2: repetition-triggered critic feedback.
+- S3: contamination-triggered context reset.
+- F00/F10/F01/F11: neither/critic/verification/both at the same scheduled opportunities.
+- N10/N11: remove only the direct novelty increment.
+- D10/I10: remove only the direct validity increment / apply only that increment.
+
+The structural configurations preserve the baseline and vary three choices:
+
+| Bit | Zero | One |
+| --- | --- | --- |
+| G | Positive revision gain with the reference engagement multiplier | Gains gated to verify/correct/challenge actions |
+| H | Additive knowledge gain | Gain proportional to remaining knowledge headroom |
+| C | Reference use subtraction, including a reduced engaged-use term | Subtraction on unengaged use only |
+
+`G0H0C0` is the baseline; `G1H1C1` combines all alternatives. The same learning signal enters knowledge and performance gain, while headroom modifies knowledge gain only. Exempting engaged use changes both the allocation and total amount of skill-use subtraction. These are explicit modeling alternatives, not empirically fitted learning laws. The global AI capabilities remain fixed during these experiments; human states and local response context evolve.
+
+## Outputs and stepwise analysis
+
+```text
+outputs/<study>/
+  protocol.json                 Effective configuration and source/scenario hashes
+  simulation/outcomes.parquet   Run-level outcomes and update components
+  simulation/steps.parquet      Behavior, human states, context, and time-step outcomes
+  simulation/ideas.parquet      Birth states and parent identifiers, including the root
+  simulation/classifications.parquet
+  simulation/legacy_trace_only.parquet
+  analysis/                     Levels, paired effects, transitions, windows, and diagnostics
+  figures/                      PDF and PNG figures
+  verification.json             Automated integrity checks
+```
+
+```bash
+python -m scripts.analyze_results --input-dir outputs/structural
+python -m scripts.plot_results --input-dir outputs/structural
+python -m scripts.verify_results --input-dir outputs/structural
+```
+
+Co-development and all-step mean error severity are the two operational outcome axes. Severity is `0.65*(1-validity) + 0.35*distortion`; its components are reported as related quantities. Transitions report counts and eligible-parent denominators, retaining NA when the parent state is absent. Temporal summaries distinguish mean burden, within-arm change, and differences in change. Knowledge, independent performance, reliance, and AI-origin share are separate modeled quantities. The legacy risk/activity/NER indices are retained in their own table for comparison.
+
+## Tests and extension
 
 ```bash
 pytest
+python -m scripts.check_reference_cases --workers 4
 ```
 
-For a quick public-package check:
+Edit a YAML configuration or add a new one to study additional conditions. Unsupported controls fail explicitly. The low-level entry point `src.experiments.trials.run_trial` exposes the engine and scoped alternatives. Use process workers for parallel trials, as the supplied runner does.
 
-```bash
-pytest tests/test_metrics.py tests/test_scenarios.py tests/test_metrics_pipeline.py
-```
+The packaged `confirmation` profile retains the specified reference cohorts and testing families. New hypotheses or changed designs should use a separate configuration and output directory. The descriptive bootstrap profile is recorded in every output protocol; reproducing an older publication interval also requires its original resampling convention. Selected frozen outcomes and the structural whole-run summaries are covered by regression checks.
 
-## Scope and Interpretation
+The package is a stylized theoretical model. Its literature-informed mechanisms and numerical outcomes support conditional analysis of recursive collaboration; actual learning, overreliance, and independent capability require task-specific observations.
 
-This package is a stylized computational model, not an empirically calibrated estimate of a specific deployed AI system. Numerical results should be interpreted as internally comparable simulation outcomes under stated assumptions. The package is intended to support reproducible analysis, sensitivity extensions, and theory-building around recursive human-AI interaction.
+## Citation and license
 
-## Citation
-
-If you use this package, please cite the repository metadata in `CITATION.cff` and the associated paper.
-
-## License
-
-This project is released under the MIT License. See `LICENSE`.
+See `CITATION.cff` for software metadata and cite the associated study. The source is distributed under the MIT License; see `LICENSE`.

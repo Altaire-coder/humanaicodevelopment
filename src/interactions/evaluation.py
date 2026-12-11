@@ -17,7 +17,7 @@ HumanAction = Literal[
 
 @dataclass(frozen=True)
 class EvaluationResult:
-    # Human evaluation of an AI response.
+    """Human evaluation of an AI response."""
 
     action: HumanAction
     detected_error: bool
@@ -45,12 +45,17 @@ def evaluate_ai_response(
     rng: np.random.Generator,
     forced_action: HumanAction | None = None,
 ) -> EvaluationResult:
-    # Convert AI output characteristics and human traits into an action.
-    # detection: whether the human notices an AI error;
-    # acceptance: whether the human adopts the response;
-    # verification: whether the human checks it;
-    # challenge/exploration: whether the human seeks an alternative.
-    #`forced_action` is intended for deterministic unit tests and scenario checks.
+    """
+    Convert AI output characteristics and human traits into an action.
+
+    The evaluator distinguishes:
+    - detection: whether the human notices an AI error;
+    - acceptance: whether the human adopts the response;
+    - verification: whether the human checks it;
+    - challenge/exploration: whether the human seeks an alternative.
+
+    `forced_action` is intended for deterministic unit tests and scenario checks.
+    """
     values = {
         "human_input_validity": human_input_validity,
         "ai_output_validity": ai_output_validity,

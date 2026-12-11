@@ -29,6 +29,8 @@ MutationType = Literal[
 
 @dataclass(frozen=True)
 class RevisionResult:
+    """Final idea state after human evaluation and revision."""
+
     final_validity: float
     final_novelty: float
     final_alignment: float
@@ -65,7 +67,12 @@ def revise_idea(
     human_rigor_preference: float,
     rng: np.random.Generator,
 ) -> RevisionResult:
-    # Produce the final co-created idea.
+    """
+    Produce the final co-created idea.
+
+    The action determines the mixing weights and whether error correction,
+    elaboration, rejection, or contamination occurs.
+    """
     base_weights = {
         "accept": (0.20, 0.80),
         "verify": (0.45, 0.55),

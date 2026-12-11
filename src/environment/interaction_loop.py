@@ -296,6 +296,9 @@ def run_recursive_interaction(
     config: RecursiveModelConfig,
     scenario_runtime: ScenarioRuntime | None = None,
 ) -> RecursiveSimulationResult:
+    """
+    Run one stochastic recursive trajectory with optional YAML scenario logic.
+    """
     rng = np.random.default_rng(config.seed)
     output = RecursiveSimulationResult()
 
@@ -363,6 +366,17 @@ def run_recursive_interaction(
         "error_severity": 1.0 - config.initial_validity,
         "alive": True,
     }
+
+    output.idea_states.append({
+        'run_id': config.run_id, 'scenario_id': config.scenario_id,
+        'time': -1, 'idea_id': parent_idea_id, 'parent_idea_id': None,
+        'lineage_id': config.lineage_id, 'generation': 0, 'origin_type': 'human',
+        **{k:v for k,v in previous_idea.items() if k != 'idea_id'},
+        'confidence': config.initial_human_confidence, 'creativity': 0.0,
+        'technical_rigor': 0.0, 'distortion_score': 0.0, 'mutation_type': 'none',
+        'human_origin_share': 1.0, 'ai_origin_share': 0.0,
+        'source_independence': 1.0, 'survival_duration': 0, 'descendant_count': 0,
+    })
 
     for t in range(config.num_steps):
         output.human_states.append({
@@ -724,7 +738,8 @@ def run_recursive_interaction(
             ),
         })
 
-        # Append the raw platform state first. 
+        # Append the raw platform state first. The shared pipeline needs this row
+        # to calculate the current time-step metrics without a circular dependency.
         output.platform_states.append({
             "run_id": config.run_id,
             "scenario_id": config.scenario_id,
@@ -759,6 +774,9 @@ def run_recursive_interaction(
             ),
         })
 
+        # Now all current raw event/state records exist, so calculate the same
+        # genealogy-aware metrics used in post-run analysis and merge them into
+        # the latest platform-state row.
         metrics_after = _runtime_metrics(
             output=output,
             human=human,

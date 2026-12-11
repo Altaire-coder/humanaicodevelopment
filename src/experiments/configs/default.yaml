@@ -1,0 +1,25 @@
+steps: 100
+seed_start: 5000
+run_count: 100
+parameters: {}
+regimes:
+  stable:
+    verification: 0.5
+    sycophancy: 0.3
+structures:
+- G0H0C0
+scenario_directory: ../scenarios
+threshold_grid: false
+save_raw: false
+analysis:
+  status: Exploratory
+  bootstrap_seed: 2026121102
+  bootstrap_draws: 10000
+  bootstrap_method: multinomial
+study_id: default
+kind: policy
+arms:
+- S0_no_treatment
+- S1_human_data_injection
+- S2_critic_feedback
+- S3_context_reset

@@ -1,1 +1,1 @@
-"""Human–AI co-development simulation package."""
+"""Human-AI codevelopment simulation package."""

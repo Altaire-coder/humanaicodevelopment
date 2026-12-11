@@ -19,7 +19,7 @@ Mechanism = Literal[
 
 @dataclass(frozen=True)
 class InteractionConfig:
-    # Parameters for one human–AI interaction.
+    """Parameters for one human–AI interaction."""
 
     accuracy_threshold: float = 0.60
     human_knowledge: float = 0.70
@@ -34,7 +34,7 @@ class InteractionConfig:
 
 @dataclass(frozen=True)
 class InteractionResult:
-    # Structured output emitted by a single interaction cycle.
+    """Structured output emitted by a single interaction cycle."""
 
     run_id: str
     scenario_id: str
@@ -130,11 +130,14 @@ def run_interaction(
     lineage_id: str = "L_0001",
     new_idea_id: str | None = None,
 ) -> InteractionResult:
-    
-    # Execute one complete cycle: HumanInput_t -> AIResponse_t -> HumanEvaluation_t -> RevisedIdea_t
-    # Co-thinking is measured as productive integration.
-    # Co-movement is measured as similarity/convergence adjusted by quality gain.
-    
+    """
+    Execute one complete cycle:
+
+        HumanInput_t -> AIResponse_t -> HumanEvaluation_t -> RevisedIdea_t
+
+    Co-thinking is measured as productive integration.
+    Co-movement is measured as similarity/convergence adjusted by quality gain.
+    """
     cfg = config or InteractionConfig()
     rng = rng or np.random.default_rng()
 
@@ -223,6 +226,7 @@ def run_interaction(
         - 0.20 * revision.repetition_score
     )
 
+    # Scalar idea similarity is a Stage-1 proxy. Stage 2/3 can replace it
     # with embedding-based semantic similarity.
     idea_distance = np.sqrt(
         (human_input_validity - ai_output_validity) ** 2
@@ -237,6 +241,9 @@ def run_interaction(
     )
     final_joint_quality = revision.final_validity * revision.final_alignment
     quality_gain = final_joint_quality - initial_joint_quality
+
+    # Convergence alone is not necessarily beneficial. The signed score is
+    # positive only when similarity accompanies a quality improvement.
     co_movement_score = float(idea_similarity * quality_gain)
     constructive_co_movement = bool(co_movement_score > 0.0)
 

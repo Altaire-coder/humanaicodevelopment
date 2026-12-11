@@ -4,13 +4,9 @@ scipy
 scikit-learn
 networkx
 matplotlib
-plotly
-streamlit
-pyyaml
+PyYAML
 pydantic
 pyarrow
 statsmodels
-lifelines
-SALib
 tqdm
 pytest

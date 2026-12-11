@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software and its associated simulation study."
+title: "Human-AI Codevelopment Simulation"
+version: "0.4.0"
+date-released: "2026-12-11"
+repository-code: "https://github.com/Altaire-coder/humanaicodevelopment"
+url: "https://github.com/Altaire-coder/humanaicodevelopment"
+authors:
+  - family-names: "Cho"
+    given-names: "Youngju"
+  - family-names: "Hwang"
+    given-names: "Jiin"
+  - family-names: "Park"
+    given-names: "Heejun"
+license: "MIT"
+abstract: "A stylized simulation of local recursive human-AI collaboration with matched interventions, ancestry transitions, and learning/use-cost structural sensitivity."

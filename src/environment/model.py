@@ -6,6 +6,8 @@ from typing import Any
 
 @dataclass
 class RecursiveModelConfig:
+    """Configuration for one recursive human–AI interaction run."""
+
     num_steps: int = 50
     seed: int = 42
 
@@ -82,8 +84,15 @@ class HumanState:
 
 @dataclass
 class AIState:
-    #Global/model-level AI state.
-    #Conversation-level state such as context contamination and local response conditioning belongs in LocalAIState, not here. The context_contamination field remains temporarily for backward compatibility with older code and should stay unchanged during ordinary local interactions.
+    """
+    Global/model-level AI state.
+
+    Conversation-level state such as context contamination and local response
+    conditioning belongs in LocalAIState, not here. The context_contamination
+    field remains temporarily for backward compatibility with older code and
+    should stay unchanged during ordinary local interactions.
+    """
+
     accuracy: float
     novelty_capacity: float
     alignment: float

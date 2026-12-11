@@ -4,29 +4,29 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "human-ai-codevelopment-sim"
-version = "0.1.0"
-description = "Reproducible simulation package for recursive human-AI codevelopment feedback loops"
+version = "0.4.0"
+description = "Simulation of recursive human-AI collaboration, error trajectories, and learning-rule sensitivity"
 requires-python = ">=3.10"
-dependencies = [
-    "numpy",
-    "pandas",
-    "scipy",
-    "scikit-learn",
-    "networkx",
-    "matplotlib",
-    "plotly",
-    "streamlit",
-    "pyyaml",
-    "pydantic",
-    "pyarrow",
-    "statsmodels",
-    "lifelines",
-    "SALib",
-    "tqdm",
-]
+license = {text = "MIT"}
+readme = "README.md"
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "networkx", "matplotlib", "PyYAML", "pydantic", "pyarrow", "statsmodels", "tqdm"]
+
+[project.urls]
+Repository = "https://github.com/Altaire-coder/humanaicodevelopment"
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "build"]
+
+[project.scripts]
+codevelopment-sim = "scripts.run_experiment:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*", "scripts", "scripts.*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"src.experiments" = ["configs/*.yaml", "scenarios/*.yaml", "reference_cases.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

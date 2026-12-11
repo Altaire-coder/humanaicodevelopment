@@ -102,6 +102,12 @@ def _active_idea_snapshot(
     scenario_id: str,
     time: int,
 ) -> pd.DataFrame:
+    """
+    Build a cumulative idea population visible by `time`.
+
+    Stage 2/3 currently emits one state row per idea at birth. Therefore,
+    cumulative inclusion is used and the latest row per idea is retained.
+    """
     subset = ideas[
         (ideas["run_id"] == run_id)
         & (ideas["scenario_id"] == scenario_id)
@@ -127,6 +133,12 @@ def _lineage_probabilities(snapshot: pd.DataFrame) -> np.ndarray:
 
 
 def _valid_diversity_proxy(snapshot: pd.DataFrame, validity_threshold: float) -> float:
+    """
+    Proxy until semantic embeddings are available.
+
+    Uses normalized dispersion across novelty, alignment, and validity among
+    valid ideas. Replace with embedding-based pairwise divergence later.
+    """
     valid = snapshot[snapshot["validity"] >= validity_threshold]
     cols = [c for c in ["validity", "novelty", "alignment"] if c in valid.columns]
     if len(valid) < 2 or not cols:
@@ -171,7 +183,14 @@ def compute_run_metrics(
     ai_states: pd.DataFrame,
     platform_states: pd.DataFrame,
     config: MetricsPipelineConfig | None = None,
+    final_only: bool = False,
 ) -> pd.DataFrame:
+    """
+    Compute one row per run_id × scenario_id × time.
+
+    This function is suitable both for post-run analysis and for rebuilding
+    consistent scenario-trigger metrics after simulation.
+    """
     cfg = config or MetricsPipelineConfig()
     cfg.validate()
 
@@ -234,7 +253,9 @@ def compute_run_metrics(
         previous_risk = 0.0
         risk_two_back = 0.0
 
-        for time in times:
+        # Three terminal evaluations retain both lagged risks for final urgency.
+        evaluation_times = times[-3:] if final_only else times
+        for time in evaluation_times:
             window_start = max(min(times), time - cfg.window_size + 1)
             ew = e_run[
                 (e_run["time"] >= window_start)
@@ -456,7 +477,7 @@ def compute_run_metrics(
                 ew["ai_output_validity"].to_numpy(dtype=float),
             ) if len(confidence_col) else 0.0
 
-            rows.append({
+            metric_row = {
                 "run_id": run_id,
                 "scenario_id": scenario_id,
                 "time": int(time),
@@ -494,7 +515,9 @@ def compute_run_metrics(
                 "model_contamination": model_contamination,
                 "platform_performance": platform_performance,
                 "source_independence": external_capacity,
-            })
+            }
+            if not final_only or time == times[-1]:
+                rows.append(metric_row)
 
             risk_two_back = previous_risk
             previous_risk = risk

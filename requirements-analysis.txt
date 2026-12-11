@@ -1,0 +1,12 @@
+numpy==2.5.2
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.0
+networkx==3.6.1
+matplotlib==3.11.1
+PyYAML==6.0.3
+pydantic==2.13.5
+pyarrow==25.0.1
+statsmodels==0.15.0
+tqdm==4.70.0
+pytest==9.1.1

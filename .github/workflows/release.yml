@@ -1,0 +1,86 @@
+name: Publish v0.4.0 research package
+
+on:
+  push:
+    branches: [main]
+    paths: [release_manifest.csv, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-v0.4.0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Altaire-coder/humanaicodevelopment'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Verify and package the frozen source
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          import csv, json, subprocess, tomllib, zipfile
+          root = Path('.')
+          assert tomllib.loads(Path('pyproject.toml').read_text())['project']['version'] == '0.4.0'
+          rows = list(csv.DictReader(Path('release_manifest.csv').open(newline='')))
+          paths = [row['relative_path'] for row in rows] + ['release_manifest.csv']
+          assert len(rows) == 94 and len(set(paths)) == 95
+          for row in rows:
+              path = Path(row['relative_path'])
+              assert not path.is_absolute() and '..' not in path.parts
+              raw = path.read_bytes()
+              assert len(raw) == int(row['bytes']), str(path)
+              assert sha256(raw).hexdigest() == row['sha256'], str(path)
+              if path.suffix == '.py':
+                  compile(raw.decode('utf-8'), str(path), 'exec')
+          core = json.loads(Path('config/engine_reference_hashes.json').read_bytes())
+          for name, expected in core.items():
+              assert sha256(Path(name).read_bytes()).hexdigest() == expected, name
+          tracked = set(subprocess.check_output(['git', 'ls-files'], text=True).splitlines())
+          assert tracked == set(paths) | {'.github/workflows/release.yml'}
+          output = Path('dist'); output.mkdir(exist_ok=True)
+          archive = output / 'human-ai-codevelopment-sim-v0.4.0.zip'
+          with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
+              for name in sorted(paths):
+                  bundle.write(name, 'human-ai-codevelopment-sim/' + name)
+          (output / 'SHA256SUMS.txt').write_text(sha256(archive.read_bytes()).hexdigest() + '  ' + archive.name + '\n')
+          notes = '''Human-AI Codevelopment Simulation v0.4.0 research package.
+
+          This release preserves numerical engine v0.2.0 and supplies 95 source/configuration files for recursive human-AI collaboration experiments.
+
+          - Default: four original policies, 100 matched seeds, 100 steps.
+          - Additional configurations: confirmation, scheduled critic/verification, novelty and validity ablations, eight learning/use-cost structures, Morris screening, and stress conditions.
+          - Analysis: paired effects, transition counts and parent denominators, temporal windows, state accounting, and separate legacy diagnostics.
+          - Source checks: all package-manifest and 32 preserved-engine hashes verified by this publishing job.
+          - Pre-publication validation: 151 tests including 146 frozen numerical reference cases; 8,667 structural-summary rows and the six/42-test families matched the stored research analysis.
+
+          The attached ZIP contains the validated package files. SHA256SUMS.txt identifies this packaged asset; ZIP metadata can differ from a locally prepared archive while every manifest file remains identical. Manuscripts, internal notes, simulation outputs, environments, and caches are excluded. The model is a stylized theoretical simulation; empirical calibration and independent coauthor review are separate tasks.
+          '''
+          (output / 'RELEASE_NOTES.md').write_text(notes)
+          print('Validated 95 package files and', len(core), 'preserved engine files.')
+          PY
+      - name: Publish the versioned tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view v0.4.0 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo 'Release v0.4.0 already exists; it will not be replaced.'
+            exit 1
+          fi
+          if git ls-remote --tags origin refs/tags/v0.4.0 | grep -q .; then
+            echo 'Tag v0.4.0 already exists; inspect it before publishing.'
+            exit 1
+          fi
+          gh release create v0.4.0 dist/human-ai-codevelopment-sim-v0.4.0.zip dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Human-AI Codevelopment Simulation v0.4.0' \
+            --notes-file dist/RELEASE_NOTES.md --latest
