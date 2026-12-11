@@ -1,0 +1,39 @@
+steps: 100
+seed_start: 30000
+run_count: 100
+parameters: {}
+regimes:
+  stable:
+    verification: 0.5
+    sycophancy: 0.3
+  low_verification:
+    verification: 0.15
+    sycophancy: 0.65
+  no_verification:
+    verification: 0.0
+    sycophancy: 0.5
+structures:
+- G0H0C0
+scenario_directory: ../scenarios
+threshold_grid: true
+save_raw: false
+analysis:
+  status: Reference cohort with separately defined six- and 42-test families
+  bootstrap_seed: 2026121101
+  bootstrap_method: indices
+  bootstrap_draws: 10000
+study_id: confirmation
+kind: confirmation
+families:
+  policy:
+  - S0_no_treatment
+  - S1_human_data_injection
+  - S2_critic_feedback
+  - S3_context_reset
+  scheduled:
+  - F00
+  - F10
+  - F01
+  - F11
+  - N10
+  - N11

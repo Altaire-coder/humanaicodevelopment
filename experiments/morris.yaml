@@ -1,0 +1,28 @@
+steps: 100
+seed_start: 40000
+run_count: 8
+parameters: {}
+structures:
+- G0H0C0
+scenario_directory: ../scenarios
+threshold_grid: false
+save_raw: false
+analysis:
+  status: Exploratory
+  bootstrap_seed: 2026121102
+  bootstrap_draws: 10000
+  bootstrap_method: multinomial
+study_id: morris
+kind: morris
+arms:
+- F00
+- F10
+- F01
+- F11
+- N10
+- N11
+- S0_no_treatment
+- S2_critic_feedback
+morris:
+  trajectories: 16
+  design_seed: 2026112401

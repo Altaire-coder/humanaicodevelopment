@@ -1,0 +1,32 @@
+steps: 100
+seed_start: 5000
+run_count: 100
+parameters: {}
+regimes:
+  high_verification:
+    verification: 1.0
+    sycophancy: 0.0
+  no_verification:
+    verification: 0.0
+    sycophancy: 0.5
+  no_reuse:
+    ai_reuse_ratio: 0.0
+  high_sycophancy:
+    sycophancy: 1.0
+structures:
+- G0H0C0
+scenario_directory: ../scenarios
+threshold_grid: false
+save_raw: false
+analysis:
+  status: Exploratory
+  bootstrap_seed: 2026121102
+  bootstrap_draws: 10000
+  bootstrap_method: multinomial
+study_id: stress
+kind: policy
+arms:
+- S0_no_treatment
+- S1_human_data_injection
+- S2_critic_feedback
+- S3_context_reset

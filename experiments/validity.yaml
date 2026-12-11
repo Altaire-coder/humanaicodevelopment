@@ -1,0 +1,31 @@
+steps: 100
+seed_start: 30000
+run_count: 100
+parameters: {}
+regimes:
+  stable:
+    verification: 0.5
+    sycophancy: 0.3
+  low_verification:
+    verification: 0.15
+    sycophancy: 0.65
+  no_verification:
+    verification: 0.0
+    sycophancy: 0.5
+structures:
+- G0H0C0
+scenario_directory: ../scenarios
+threshold_grid: false
+save_raw: false
+analysis:
+  status: Exploratory
+  bootstrap_seed: 2026121102
+  bootstrap_draws: 10000
+  bootstrap_method: multinomial
+study_id: validity
+kind: scheduled
+arms:
+- F00
+- F10
+- D10
+- I10
